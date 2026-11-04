@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -20,89 +21,57 @@ export default function LoginPage() {
     e.preventDefault()
     setLoading(true)
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    })
+    const { data: authData, error } = await supabase.auth.signInWithPassword({ email, password })
 
     if (error) {
-      toast.error('Error al iniciar sesión', {
-        description: error.message === 'Invalid login credentials'
-          ? 'Correo o contraseña incorrectos'
-          : error.message,
-      })
+      toast.error('Error al iniciar sesión', { description: error.message })
       setLoading(false)
       return
     }
 
-    toast.success('¡Bienvenido a CiberHéroe!')
-    window.location.href = '/admin'
+    // Lee el rol directamente del Token (JWT), no de la base de datos
+    const rol = authData.user.user_metadata?.rol || 'estudiante'
+    
+    toast.success('¡Bienvenido!')
+    
+    // Redirige
+    window.location.href = rol === 'admin' ? '/admin' : '/test'
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-slate-900 p-4">
       <Card className="w-full max-w-md border-slate-700 bg-slate-800/50 backdrop-blur">
-        <CardHeader className="space-y-1 flex flex-col items-center">
+        <CardHeader className="flex flex-col items-center">
           <div className="h-16 w-16 rounded-full bg-emerald-500/10 flex items-center justify-center mb-4">
             <Shield className="h-8 w-8 text-emerald-400" />
           </div>
           <CardTitle className="text-2xl text-white">CiberHéroe</CardTitle>
-          <CardDescription className="text-slate-400">
-            Ingresa a tu panel de administración
-          </CardDescription>
+          <CardDescription className="text-slate-400">Ingresa a tu cuenta</CardDescription>
         </CardHeader>
         <form onSubmit={handleLogin}>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-slate-300">Correo Electrónico</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="admin@eseit.edu.co"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="bg-slate-900/50 border-slate-700 text-white"
-              />
+              <Label className="text-slate-300">Correo Electrónico</Label>
+              <Input type="text" value={email} onChange={(e) => setEmail(e.target.value)} required className="bg-slate-900/50 border-slate-700 text-white" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-slate-300">Contraseña</Label>
+              <Label className="text-slate-300">Contraseña</Label>
               <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  className="bg-slate-900/50 border-slate-700 text-white pr-10"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-400 transition-colors"
-                  aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                  tabIndex={-1}
-                >
+                <Input type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} required className="bg-slate-900/50 border-slate-700 text-white pr-10" />
+                <button type="button" onClick={() => setShowPassword((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 hover:text-emerald-400" tabIndex={-1}>
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
             </div>
           </CardContent>
-          <CardFooter>
-            <Button
-              type="submit"
-              className="w-full bg-emerald-600 hover:bg-emerald-700"
-              disabled={loading}
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Iniciando sesión...
-                </>
-              ) : (
-                'Iniciar Sesión'
-              )}
+          <CardFooter className="flex flex-col gap-3">
+            <Button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700" disabled={loading}>
+              {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Iniciar Sesión'}
             </Button>
+            <Link href="/recuperar-password" className="text-sm text-slate-400 hover:text-emerald-400 text-center">¿Olvidaste tu contraseña?</Link>
+            <div className="text-center text-sm text-slate-400 mt-2">
+              ¿No tienes cuenta? <Link href="/registro" className="text-emerald-400 font-semibold hover:underline">Regístrate aquí</Link>
+            </div>
           </CardFooter>
         </form>
       </Card>

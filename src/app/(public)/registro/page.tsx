@@ -10,9 +10,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { toast } from 'sonner'
 import { Shield, Loader2, Eye, EyeOff } from 'lucide-react'
 import Link from 'next/link'
-import { PoliticaDatos } from '@/components/PoliticaDatos' // <-- NUEVO IMPORT
-
-const COHORTE_ID = '11111111-1111-1111-1111-111111111111'
+import { PoliticaDatos } from '@/components/PoliticaDatos'
 
 export default function RegistroPage() {
   const [nombre, setNombre] = useState('')
@@ -26,40 +24,26 @@ export default function RegistroPage() {
 
   const handleRegistro = async (e: React.FormEvent) => {
     e.preventDefault()
-
-    if (!email.endsWith('@eseit.edu.co') && !email.endsWith('@alumnoeseit.edu.co')) {
-      toast.error('Debes usar tu correo institucional')
-      return
-    }
-
     setLoading(true)
 
     try {
-      const { data: authData, error: authError } = await supabase.auth.signUp({
+      const { error } = await supabase.auth.signUp({
         email,
         password,
+        options: {
+          data: {
+            nombre_completo: nombre,
+            telefono: telefono,
+            rol: 'estudiante'
+          }
+        }
       })
 
-      if (authError) throw authError
+      if (error) throw error
 
-      const { data: codigo, error: rpcError } = await supabase.rpc('registrar_participante', {
-        p_nombre: nombre,
-        p_telefono: telefono,
-        p_cohorte_id: COHORTE_ID
-      })
-
-      if (rpcError) throw rpcError
-
-      toast.success(`¡Bienvenido CiberHéroe ${codigo}!`, {
-        description: 'Tu cuenta ha sido creada exitosamente.'
-      })
-
-      setTimeout(() => {
-        router.push('/login') 
-      }, 2000)
-
+      toast.success('¡Cuenta creada!', { description: 'Ahora puedes iniciar sesión.' })
+      setTimeout(() => { router.push('/login') }, 1500)
     } catch (error: any) {
-      console.error(error)
       toast.error('Error al registrarse', { description: error.message })
     } finally {
       setLoading(false)
@@ -75,7 +59,7 @@ export default function RegistroPage() {
           </div>
           <CardTitle className="text-2xl text-white">Únete a CiberHéroe</CardTitle>
           <CardDescription className="text-slate-400 text-center">
-            Crea tu cuenta para comenzar tu entrenamiento en ciberseguridad.
+            Crea tu cuenta para comenzar.
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleRegistro}>
@@ -85,14 +69,13 @@ export default function RegistroPage() {
               <Input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej: Jose Arbeloa" className="bg-slate-900/50 border-slate-700 text-white" required />
             </div>
             <div className="space-y-2">
-              <Label className="text-slate-300">Correo Institucional</Label>
-              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu.nombre@alumnoeseit.edu.co" className="bg-slate-900/50 border-slate-700 text-white" required />
+              <Label className="text-slate-300">Correo Electrónico</Label>
+              <Input type="text" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="estudiante@alumnoeseit.edu.co" className="bg-slate-900/50 border-slate-700 text-white" required />
             </div>
             <div className="space-y-2">
-              <Label className="text-slate-300">Número de WhatsApp</Label>
+              <Label className="text-slate-300">Número de Teléfono</Label>
               <Input type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="Ej: 3001234567" className="bg-slate-900/50 border-slate-700 text-white" required />
             </div>
-            
             <div className="space-y-2">
               <Label className="text-slate-300">Contraseña</Label>
               <div className="relative">
@@ -105,22 +88,15 @@ export default function RegistroPage() {
                   required
                   minLength={6}
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 hover:text-emerald-400 transition-colors"
-                  aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                  tabIndex={-1}
-                >
+                <button type="button" onClick={() => setShowPassword((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 hover:text-emerald-400" tabIndex={-1}>
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
             </div>
-
             <div className="flex items-start space-x-2 pt-2">
               <input type="checkbox" required className="mt-1" />
-              <div className="text-xs text-slate-400 leading-tight">
-                He leído y acepto la <PoliticaDatos /> y los términos del proyecto CiberHéroe.
+              <div className="text-xs text-slate-400 leading-relaxed">
+                He leído y acepto la <PoliticaDatos /> y los términos del proyecto.
               </div>
             </div>
           </CardContent>

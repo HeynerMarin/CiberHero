@@ -51,11 +51,19 @@ export default function PreguntasPage() {
       ;(instData || []).forEach((i: any) => { map[i.id] = i.tipo })
       setInstrumentos(map)
 
+      // Traer solo las preguntas activas
       const { data: preguntasData, error: errP } = await supabase
-        .from('preguntas').select('*').order('created_at', { ascending: false })
+        .from('preguntas')
+        .select('*')
+        .eq('activo', true) // <--- FILTRO CLAVE
+        .order('created_at', { ascending: false })
       if (errP) throw errP
 
-      const { data: opcionesData, error: errO } = await supabase.from('opciones_respuesta').select('*')
+      // Traer solo las opciones activas
+      const { data: opcionesData, error: errO } = await supabase
+        .from('opciones_respuesta')
+        .select('*')
+        .eq('activo', true) // <--- FILTRO CLAVE
       if (errO) throw errO
 
       const completas = (preguntasData || []).map((p) => ({
@@ -152,10 +160,14 @@ export default function PreguntasPage() {
   const handleEliminar = async (p: Pregunta) => {
     if (!confirm(`¿Eliminar la pregunta "${p.texto.substring(0, 50)}..."?`)) return
     try {
-      // Soft-delete
-      await supabase.from('opciones_respuesta').update({ activo: false }).eq('pregunta_id', p.id)
+      // Soft-delete en opciones
+      const { error: errOpc } = await supabase.from('opciones_respuesta').update({ activo: false }).eq('pregunta_id', p.id)
+      if (errOpc) throw errOpc
+
+      // Soft-delete en pregunta
       const { error } = await supabase.from('preguntas').update({ activo: false }).eq('id', p.id)
       if (error) throw error
+      
       toast.success('Pregunta eliminada')
       cargarPreguntas()
     } catch (e: any) {
@@ -269,7 +281,7 @@ export default function PreguntasPage() {
                 <TableCell className="text-white max-w-md truncate">{p.texto}</TableCell>
                 <TableCell><Badge variant="outline" className="text-emerald-400 border-emerald-400/30">{p.tema}</Badge></TableCell>
                 <TableCell className="text-slate-300">{p.tipo}</TableCell>
-                <TableCell className="text-slate-300">{p.opciones_respuesta?.filter(o => o.activo !== false).length || 0}</TableCell>
+                <TableCell className="text-slate-300">{p.opciones_respuesta?.length || 0}</TableCell>
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-2">
                     <Button size="sm" variant="ghost" onClick={() => abrirEditar(p)} className="text-slate-300 hover:text-emerald-400"><Pencil className="h-4 w-4" /></Button>
