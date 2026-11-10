@@ -153,7 +153,7 @@ export default function PasosPage() {
         nivel_conocimiento: opcNivel,
         puntaje: opcPuntaje,
         retroalimentacion: opcFeedback,
-        siguiente_paso_id: opcSiguiente === '' ? null : opcSiguiente
+        siguiente_paso_id: opcSiguiente === 'none' || opcSiguiente === '' ? null : opcSiguiente
       }
       if (editingOpcionId) {
         const { error } = await supabase.from('opciones_decision').update(payload).eq('id', editingOpcionId)
@@ -363,7 +363,8 @@ export default function PasosPage() {
             </div>
             <div className="space-y-2">
               <Label className="text-slate-700 font-semibold">Siguiente paso</Label>
-              <Select value={opcSiguiente} onValueChange={setOpcSiguiente}>
+              {/* 👇 AQUÍ ESTÁ LA CORRECCIÓN DEL ERROR DE TYPESCRIPT 👇 */}
+              <Select value={opcSiguiente} onValueChange={(v) => setOpcSiguiente(v || '')}>
                 <SelectTrigger className="bg-slate-50 border-slate-200 text-slate-900"><SelectValue placeholder="Elige el siguiente paso" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">— Sin destino (fin del camino)</SelectItem>
