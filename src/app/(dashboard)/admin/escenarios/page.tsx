@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { toast } from 'sonner'
-import { Plus, Loader2, Gamepad2, Pencil, Trash2, ListTree } from 'lucide-react'
+import { Plus, Loader2, Gamepad2, Pencil, Trash2, ListTree, ArrowLeft } from 'lucide-react'
 import type { Escenario, Tema } from '@/types/database.types'
 
 const TEMAS: { value: Tema; label: string }[] = [
@@ -81,7 +81,6 @@ export default function EscenariosPage() {
   const handleEliminar = async (e: Escenario) => {
     if (!confirm(`¿Eliminar el escenario "${e.nombre}"? Se borrarán sus pasos y opciones.`)) return
     try {
-      // ON DELETE RESTRICT en pasos → borramos primero los hijos
       const { data: pasos } = await supabase.from('pasos_escenario').select('id').eq('escenario_id', e.id)
       if (pasos && pasos.length > 0) {
         const pasoIds = pasos.map(p => p.id)
@@ -98,87 +97,121 @@ export default function EscenariosPage() {
   }
 
   return (
-    <div className="p-8 max-w-7xl mx-auto">
-      <div className="flex justify-between items-center mb-8">
-        <div>
-          <h1 className="text-3xl font-bold text-white flex items-center gap-2">
-            <Gamepad2 className="h-8 w-8 text-emerald-400" /> Gestión de Escenarios
-          </h1>
-          <p className="text-slate-400 mt-1">Los 4 casos del RPG y sus árboles de decisión</p>
-        </div>
-        <Button onClick={abrirCrear} className="bg-emerald-600 hover:bg-emerald-700">
-          <Plus className="mr-2 h-4 w-4" /> Nuevo Escenario
+    <div className="min-h-screen bg-binary-pattern p-4 md:p-8">
+      <div className="max-w-7xl mx-auto">
+        
+        {/* BOTÓN VOLVER */}
+        <Button variant="ghost" onClick={() => router.push('/admin')} className="text-slate-500 hover:text-[var(--color-blue-dark)] hover:bg-white mb-4 rounded-full">
+          <ArrowLeft className="mr-2 h-4 w-4" /> Volver al Panel
         </Button>
-      </div>
 
-      <Dialog open={isModalOpen} onOpenChange={(open) => { setIsModalOpen(open); if (!open) resetForm() }}>
-        <DialogContent className="bg-slate-900 border-slate-700 text-white">
-          <DialogHeader>
-            <DialogTitle>{editingId ? 'Editar Escenario' : 'Crear Nuevo Escenario'}</DialogTitle>
-            <DialogDescription className="text-slate-400">Define el nombre, tema y orden del caso.</DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleGuardar} className="space-y-4 mt-4">
-            <div className="space-y-2">
-              <Label>Nombre</Label>
-              <Input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej: El Correo Falso" className="bg-slate-800 border-slate-700" required />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Tema</Label>
-                <Select value={tema} onValueChange={(v) => setTema(v as Tema)}>
-                  <SelectTrigger className="bg-slate-800 border-slate-700"><SelectValue /></SelectTrigger>
-                  <SelectContent>{TEMAS.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent>
-                </Select>
+        {/* Header */}
+        <div className="flex flex-col md:flex-row justify-between items-center gap-4 mb-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+          <div>
+            <h1 className="text-3xl font-display font-bold text-[var(--color-blue-dark)] flex items-center gap-3">
+              <div className="h-12 w-12 rounded-xl bg-[var(--color-blue-soft)] flex items-center justify-center">
+                <Gamepad2 className="h-6 w-6 text-[var(--color-blue-royal)]" />
               </div>
-              <div className="space-y-2">
-                <Label>Orden (Día)</Label>
-                <Input type="number" min="1" max="4" value={orden} onChange={(e) => setOrden(parseInt(e.target.value))} className="bg-slate-800 border-slate-700" required />
-              </div>
-            </div>
-            <div className="flex justify-end gap-2 pt-4">
-              <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)}>Cancelar</Button>
-              <Button type="submit" className="bg-emerald-600 hover:bg-emerald-700" disabled={saving}>
-                {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {editingId ? 'Actualizar' : 'Guardar'}
-              </Button>
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog>
+              Gestión de Escenarios
+            </h1>
+            <p className="text-slate-500 mt-2 ml-1">Los 4 casos del RPG y sus árboles de decisión</p>
+          </div>
+          <Button onClick={abrirCrear} className="btn-primary h-11 px-6">
+            <Plus className="mr-2 h-5 w-5" /> Nuevo Escenario
+          </Button>
+        </div>
 
-      <div className="bg-slate-800/50 rounded-lg border border-slate-700 overflow-hidden">
-        <Table>
-          <TableHeader>
-            <TableRow className="border-slate-700 hover:bg-slate-800/50">
-              <TableHead className="text-slate-300 w-20">Orden</TableHead>
-              <TableHead className="text-slate-300">Nombre</TableHead>
-              <TableHead className="text-slate-300">Tema</TableHead>
-              <TableHead className="text-slate-300">Estado</TableHead>
-              <TableHead className="text-slate-300 text-right">Acciones</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {loading ? (
-              <TableRow><TableCell colSpan={5} className="text-center py-8"><Loader2 className="h-6 w-6 animate-spin mx-auto text-emerald-400" /></TableCell></TableRow>
-            ) : escenarios.length === 0 ? (
-              <TableRow><TableCell colSpan={5} className="text-center py-8 text-slate-400">No hay escenarios. ¡Crea el primero!</TableCell></TableRow>
-            ) : escenarios.map(e => (
-              <TableRow key={e.id} className="border-slate-700 hover:bg-slate-800/50">
-                <TableCell className="text-white font-bold text-lg">#{e.orden}</TableCell>
-                <TableCell className="text-white font-medium">{e.nombre}</TableCell>
-                <TableCell><Badge variant="outline" className="text-emerald-400 border-emerald-400/30">{e.tema}</Badge></TableCell>
-                <TableCell><Badge variant={e.activo ? "default" : "secondary"} className={e.activo ? "bg-emerald-600" : "bg-slate-600"}>{e.activo ? 'Activo' : 'Inactivo'}</Badge></TableCell>
-                <TableCell className="text-right">
-                  <div className="flex justify-end gap-2">
-                    <Button size="sm" onClick={() => router.push(`/admin/escenarios/${e.id}/pasos`)} className="bg-emerald-600 hover:bg-emerald-700"><ListTree className="h-4 w-4 mr-1" /> Pasos</Button>
-                    <Button size="sm" variant="ghost" onClick={() => abrirEditar(e)} className="text-slate-300 hover:text-emerald-400"><Pencil className="h-4 w-4" /></Button>
-                    <Button size="sm" variant="ghost" onClick={() => handleEliminar(e)} className="text-slate-300 hover:text-red-400"><Trash2 className="h-4 w-4" /></Button>
-                  </div>
-                </TableCell>
+        {/* Modal */}
+        <Dialog open={isModalOpen} onOpenChange={(open) => { setIsModalOpen(open); if (!open) resetForm() }}>
+          <DialogContent className="bg-white border-0 shadow-2xl max-w-md rounded-2xl">
+            <DialogHeader>
+              <DialogTitle className="text-2xl font-display text-[var(--color-blue-dark)]">
+                {editingId ? 'Editar Escenario' : 'Crear Nuevo Escenario'}
+              </DialogTitle>
+              <DialogDescription className="text-slate-500">
+                Define el nombre, tema y orden del caso.
+              </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleGuardar} className="space-y-4 mt-4">
+              <div className="space-y-2">
+                <Label className="text-slate-700 font-semibold">Nombre</Label>
+                <Input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej: El Correo Falso" className="bg-slate-50 border-slate-200 text-slate-900 focus-visible:ring-[var(--color-blue-royal)]" required />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-slate-700 font-semibold">Tema</Label>
+                  <Select value={tema} onValueChange={(v) => setTema(v as Tema)}>
+                    <SelectTrigger className="bg-slate-50 border-slate-200 text-slate-900">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>{TEMAS.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-slate-700 font-semibold">Orden (Día)</Label>
+                  <Input type="number" min="1" max="4" value={orden} onChange={(e) => setOrden(parseInt(e.target.value))} className="bg-slate-50 border-slate-200 text-slate-900 focus-visible:ring-[var(--color-blue-royal)]" required />
+                </div>
+              </div>
+              <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
+                <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)} className="border-slate-300 text-slate-600 hover:bg-slate-100">Cancelar</Button>
+                <Button type="submit" className="btn-primary h-10 px-6" disabled={saving}>
+                  {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {editingId ? 'Actualizar' : 'Guardar'}
+                </Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
+
+        {/* Tabla */}
+        <div className="bg-white rounded-2xl shadow-xl shadow-blue-900/5 border-0 overflow-hidden">
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-slate-50 border-b border-slate-200 hover:bg-slate-50">
+                <TableHead className="text-slate-600 font-bold py-4 w-20">Orden</TableHead>
+                <TableHead className="text-slate-600 font-bold py-4">Nombre</TableHead>
+                <TableHead className="text-slate-600 font-bold py-4">Tema</TableHead>
+                <TableHead className="text-slate-600 font-bold py-4">Estado</TableHead>
+                <TableHead className="text-slate-600 font-bold text-right py-4">Acciones</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {loading ? (
+                <TableRow><TableCell colSpan={5} className="text-center py-10"><Loader2 className="h-8 w-8 animate-spin mx-auto text-[var(--color-blue-royal)]" /></TableCell></TableRow>
+              ) : escenarios.length === 0 ? (
+                <TableRow><TableCell colSpan={5} className="text-center py-10 text-slate-500">No hay escenarios. ¡Crea el primero!</TableCell></TableRow>
+              ) : escenarios.map(e => (
+                <TableRow key={e.id} className="border-b border-slate-100 hover:bg-slate-50/50 transition-colors">
+                  <TableCell className="text-[var(--color-blue-royal)] font-bold text-xl py-4">#{e.orden}</TableCell>
+                  <TableCell className="text-slate-800 font-medium py-4">{e.nombre}</TableCell>
+                  <TableCell className="py-4">
+                    <Badge variant="outline" className="text-[var(--color-blue-royal)] border-[var(--color-blue-royal)]/30 bg-[var(--color-blue-soft)]/50">
+                      {e.tema}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="py-4">
+                    <Badge variant={e.activo ? "default" : "secondary"} className={e.activo ? "bg-[var(--color-blue-royal)]" : "bg-slate-300"}>
+                      {e.activo ? 'Activo' : 'Inactivo'}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right py-4">
+                    <div className="flex justify-end gap-2">
+                      <Button size="sm" onClick={() => router.push(`/admin/escenarios/${e.id}/pasos`)} className="bg-[var(--color-blue-royal)] hover:bg-blue-700 text-white rounded-full px-4">
+                        <ListTree className="h-4 w-4 mr-1" /> Pasos
+                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => abrirEditar(e)} className="text-slate-400 hover:text-[var(--color-blue-royal)] hover:bg-[var(--color-blue-soft)]">
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => handleEliminar(e)} className="text-slate-400 hover:text-red-500 hover:bg-red-50">
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       </div>
     </div>
   )

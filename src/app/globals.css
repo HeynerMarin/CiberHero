@@ -7,9 +7,17 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-montserrat);
+  
+  /* Añadimos los colores de CiberHéroe a Tailwind */
+  --color-ciber-blue: var(--color-blue-dark);
+  --color-ciber-royal: var(--color-blue-royal);
+  --color-ciber-purple: var(--color-purple-dark);
+  --color-ciber-orange: var(--color-orange-neon);
+  --color-ciber-soft: var(--color-blue-soft);
+
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,72 +57,57 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* Variables de CiberHéroe */
+  --color-blue-dark: #0A4D9A;
+  --color-blue-royal: #0082C8;
+  --color-purple-dark: #5B1089;
+  --color-purple-light: #8A12A3;
+  --color-orange-neon: #FF8C00;
+  --color-orange-light: #FFAE00;
+  --color-blue-soft: #E6F2FF;
+  --color-white-pure: #FFFFFF;
+
+  /* Base Shadcn modificada con la paleta CiberHéroe */
+  --background: var(--color-white-pure);
+  --foreground: var(--color-blue-dark);
+  --card: var(--color-white-pure);
+  --card-foreground: var(--color-blue-dark);
+  --popover: var(--color-white-pure);
+  --popover-foreground: var(--color-blue-dark);
+  --primary: var(--color-blue-dark);
+  --primary-foreground: var(--color-white-pure);
+  --secondary: var(--color-blue-soft);
+  --secondary-foreground: var(--color-blue-dark);
+  --muted: #f3f4f6;
+  --muted-foreground: #6b7280;
+  --accent: var(--color-orange-neon);
+  --accent-foreground: var(--color-white-pure);
+  --destructive: #ef4444;
+  --border: #e5e7eb;
+  --input: #e5e7eb;
+  --ring: var(--color-blue-royal);
+  --radius: 0.75rem;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #0f172a;
+  --foreground: #f8fafc;
+  --card: #1e293b;
+  --card-foreground: #f8fafc;
+  --popover: #1e293b;
+  --popover-foreground: #f8fafc;
+  --primary: #f8fafc;
+  --primary-foreground: #0f172a;
+  --secondary: #1e293b;
+  --secondary-foreground: #f8fafc;
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+  --accent: #1e293b;
+  --accent-foreground: #f8fafc;
+  --destructive: #7f1d1d;
+  --border: #1e293b;
+  --input: #1e293b;
+  --ring: #cbd5e1;
 }
 
 @layer base {
@@ -127,4 +120,95 @@
   html {
     @apply font-sans;
   }
+}
+
+/* ============================================
+   CLASES PERSONALIZADAS DE CIBERHÉROE
+   ============================================ */
+
+.font-display {
+  font-family: var(--font-montserrat), sans-serif;
+}
+
+.bg-dark-section {
+  background-color: var(--color-blue-dark);
+  color: var(--color-white-pure);
+}
+
+.gradient-primary {
+  background: linear-gradient(135deg, var(--color-blue-royal), var(--color-purple-dark));
+}
+
+.gradient-cta {
+  background: linear-gradient(135deg, var(--color-orange-neon), var(--color-orange-light));
+}
+
+.text-gradient-primary {
+  background: linear-gradient(135deg, var(--color-blue-royal), var(--color-purple-dark));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-cta {
+  background: linear-gradient(135deg, var(--color-orange-neon), var(--color-orange-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.bg-binary-pattern {
+  background-image:
+    radial-gradient(circle at 20% 50%, rgba(0, 130, 200, 0.05) 0%, transparent 50%),
+    repeating-linear-gradient(0deg, transparent, transparent 30px, rgba(0, 130, 200, 0.03) 30px, rgba(0, 130, 200, 0.03) 31px),
+    repeating-linear-gradient(90deg, transparent, transparent 30px, rgba(0, 130, 200, 0.03) 30px, rgba(0, 130, 200, 0.03) 31px);
+}
+
+.card {
+  background: var(--color-white-pure);
+  border-radius: 1rem;
+  box-shadow: 0 4px 20px rgba(10, 77, 154, 0.08);
+  padding: 2rem;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(10, 77, 154, 0.15);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--color-orange-neon), var(--color-orange-light));
+  color: var(--color-white-pure);
+  padding: 0.75rem 2rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 14px rgba(255, 140, 0, 0.3);
+  border: none;
+  cursor: pointer;
+  display: inline-block;
+  text-align: center;
+}
+
+.btn-primary:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(255, 140, 0, 0.4);
+}
+
+.btn-secondary {
+  color: var(--color-blue-dark);
+  border: 2px solid var(--color-blue-royal);
+  background: transparent;
+  padding: 0.75rem 2rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  display: inline-block;
+  text-align: center;
+}
+
+.btn-secondary:hover {
+  background: var(--color-blue-soft);
 }

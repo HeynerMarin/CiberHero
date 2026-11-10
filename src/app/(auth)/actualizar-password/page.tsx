@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from 'sonner'
-import { Shield, Loader2, Eye, EyeOff } from 'lucide-react'
+import { Loader2, Eye, EyeOff } from 'lucide-react'
 
 export default function ActualizarPasswordPage() {
   const [password, setPassword] = useState('')
@@ -20,7 +20,6 @@ export default function ActualizarPasswordPage() {
   const supabase = createClient()
 
   useEffect(() => {
-    // Supabase detecta el token del correo automáticamente en la URL
     const checkSession = async () => {
       const { data: { session } } = await supabase.auth.getSession()
       if (!session) {
@@ -59,61 +58,73 @@ export default function ActualizarPasswordPage() {
 
   if (validando) {
     return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
-        <Loader2 className="h-10 w-10 animate-spin text-emerald-400" />
+      <div className="min-h-screen bg-binary-pattern flex items-center justify-center">
+        <Loader2 className="h-10 w-10 animate-spin text-[var(--color-blue-royal)]" />
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-900 p-4">
-      <Card className="w-full max-w-md border-slate-700 bg-slate-800/50 backdrop-blur">
-        <CardHeader className="flex flex-col items-center">
-          <div className="h-16 w-16 rounded-full bg-emerald-500/10 flex items-center justify-center mb-4">
-            <Shield className="h-8 w-8 text-emerald-400" />
-          </div>
-          <CardTitle className="text-2xl text-white">Nueva Contraseña</CardTitle>
-          <CardDescription className="text-slate-400 text-center">
+    <div className="min-h-screen flex items-center justify-center bg-binary-pattern p-4">
+      <Card className="w-full max-w-md border-0 shadow-2xl shadow-blue-900/10 bg-white">
+        <CardHeader className="flex flex-col items-center pt-8">
+          
+          <img 
+            src="/CiberHero.png" 
+            alt="Logo CiberHéroe" 
+            className="h-24 w-auto object-contain mb-4 drop-shadow-md"
+          />
+          
+          <CardTitle className="text-3xl font-display font-bold text-gradient-primary">
+            Nueva Contraseña
+          </CardTitle>
+          <CardDescription className="text-slate-500 font-medium text-center">
             Ingresa tu nueva contraseña para CiberHéroe.
           </CardDescription>
         </CardHeader>
+        
         <form onSubmit={handleActualizar}>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label className="text-slate-300">Nueva Contraseña</Label>
+              <Label className="text-slate-700 font-semibold">Nueva Contraseña</Label>
               <div className="relative">
                 <Input
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="bg-slate-900/50 border-slate-700 text-white pr-10"
+                  className="h-12 bg-slate-50 border-slate-200 text-slate-900 focus-visible:ring-[var(--color-blue-royal)] pr-10"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 hover:text-emerald-400"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 hover:text-[var(--color-blue-royal)] transition-colors"
                   tabIndex={-1}
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
               </div>
             </div>
+            
             <div className="space-y-2">
-              <Label className="text-slate-300">Confirmar Contraseña</Label>
+              <Label className="text-slate-700 font-semibold">Confirmar Contraseña</Label>
               <Input
                 type={showPassword ? 'text' : 'password'}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="bg-slate-900/50 border-slate-700 text-white"
+                className="h-12 bg-slate-50 border-slate-200 text-slate-900 focus-visible:ring-[var(--color-blue-royal)]"
                 required
               />
             </div>
           </CardContent>
-          <CardFooter>
-            <Button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700" disabled={loading}>
-              {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              Actualizar Contraseña
+          
+          <CardFooter className="pb-8 pt-4">
+            <Button 
+              type="submit" 
+              className="btn-primary w-full h-12 text-lg" 
+              disabled={loading}
+            >
+              {loading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : 'Actualizar Contraseña'}
             </Button>
           </CardFooter>
         </form>

@@ -198,111 +198,132 @@ export default function PasosPage() {
     return p ? `Paso #${p.orden}: ${p.texto_narrativo.substring(0, 40)}...` : 'Desconocido'
   }
 
-  if (loading) return <div className="p-8 text-white"><Loader2 className="h-8 w-8 animate-spin text-emerald-400" /></div>
+  if (loading) return <div className="min-h-screen bg-binary-pattern flex items-center justify-center"><Loader2 className="h-10 w-10 animate-spin text-[var(--color-blue-royal)]" /></div>
 
   return (
-    <div className="p-8 max-w-6xl mx-auto">
-      <Button variant="ghost" onClick={() => router.push('/admin/escenarios')} className="text-slate-300 mb-4"><ArrowLeft className="mr-2 h-4 w-4" /> Volver a Escenarios</Button>
+    <div className="min-h-screen bg-binary-pattern p-4 md:p-8">
+      <div className="max-w-6xl mx-auto">
+        <Button variant="ghost" onClick={() => router.push('/admin/escenarios')} className="text-slate-500 hover:text-[var(--color-blue-dark)] hover:bg-white mb-4 rounded-full">
+          <ArrowLeft className="mr-2 h-4 w-4" /> Volver a Escenarios
+        </Button>
 
-      <div className="flex justify-between items-center mb-8">
-        <div>
-          <h1 className="text-3xl font-bold text-white flex items-center gap-2">
-            <GitBranch className="h-8 w-8 text-emerald-400" /> Árbol de Decisión
-          </h1>
-          <p className="text-slate-400 mt-1">{escenario?.nombre} · Caso #{escenario?.orden} · {escenario?.tema}</p>
-        </div>
-        <Button onClick={abrirCrearPaso} className="bg-emerald-600 hover:bg-emerald-700"><Plus className="mr-2 h-4 w-4" /> Nuevo Paso</Button>
-      </div>
-
-      {pasos.length === 0 && (
-        <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-8 text-center text-slate-400">
-          No hay pasos aún. Crea el primero. Luego agrega opciones que conecten con otros pasos.
-        </div>
-      )}
-
-      <div className="space-y-6">
-        {pasos.map((p) => {
-          const pasoOpciones = opciones.filter(o => o.paso_id === p.id)
-          return (
-            <div key={p.id} className="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
-              <div className="flex justify-between items-start mb-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
-                    <Badge className="bg-emerald-600">Paso #{p.orden}</Badge>
-                    {p.es_final && <Badge className="bg-amber-600"><Flag className="h-3 w-3 mr-1" /> FINAL</Badge>}
-                  </div>
-                  <p className="text-white">{p.texto_narrativo}</p>
-                </div>
-                <div className="flex gap-2 ml-4">
-                  <Button size="sm" variant="ghost" onClick={() => abrirEditarPaso(p)} className="text-slate-300 hover:text-emerald-400"><Pencil className="h-4 w-4" /></Button>
-                  <Button size="sm" variant="ghost" onClick={() => eliminarPaso(p)} className="text-slate-300 hover:text-red-400"><Trash2 className="h-4 w-4" /></Button>
-                </div>
+        <div className="flex flex-col md:flex-row justify-between items-center gap-4 mb-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+          <div>
+            <h1 className="text-3xl font-display font-bold text-[var(--color-blue-dark)] flex items-center gap-3">
+              <div className="h-12 w-12 rounded-xl bg-[var(--color-blue-soft)] flex items-center justify-center">
+                <GitBranch className="h-6 w-6 text-[var(--color-blue-royal)]" />
               </div>
+              Árbol de Decisión
+            </h1>
+            <p className="text-slate-500 mt-2 ml-1">
+              {escenario?.nombre} · Caso #{escenario?.orden} · {escenario?.tema}
+            </p>
+          </div>
+          <Button onClick={abrirCrearPaso} className="btn-primary h-11 px-6">
+            <Plus className="mr-2 h-5 w-5" /> Nuevo Paso
+          </Button>
+        </div>
 
-              <div className="border-t border-slate-700 pt-4 mt-4">
-                <div className="flex justify-between items-center mb-3">
-                  <Label className="text-sm text-emerald-400">Opciones de decisión</Label>
-                  <Button size="sm" variant="outline" onClick={() => abrirCrearOpcion(p.id)} className="border-slate-600 text-slate-300"><Plus className="h-3 w-3 mr-1" /> Agregar Opción</Button>
-                </div>
-                {pasoOpciones.length === 0 ? (
-                  <p className="text-slate-500 text-sm italic">Sin opciones. El usuario no podrá avanzar desde este paso.</p>
-                ) : (
-                  <div className="space-y-2">
-                    {pasoOpciones.map(o => (
-                      <div key={o.id} className="bg-slate-900/50 p-3 rounded border border-slate-700 flex justify-between items-start gap-3">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <Badge variant={o.nivel_conocimiento === 'correcta' ? 'default' : o.nivel_conocimiento === 'parcial' ? 'secondary' : 'destructive'}>
-                              {o.nivel_conocimiento}
-                            </Badge>
-                            <span className="text-xs text-slate-500">Puntaje: {o.puntaje}</span>
-                          </div>
-                          <p className="text-sm text-white">{o.texto_opcion}</p>
-                          <p className="text-xs text-slate-400 mt-1"><strong>Feedback:</strong> {o.retroalimentacion}</p>
-                          <p className="text-xs text-emerald-400 mt-1">→ {nombrePaso(o.siguiente_paso_id)}</p>
-                        </div>
-                        <div className="flex gap-1">
-                          <Button size="sm" variant="ghost" onClick={() => abrirEditarOpcion(o)} className="text-slate-300 hover:text-emerald-400"><Pencil className="h-3 w-3" /></Button>
-                          <Button size="sm" variant="ghost" onClick={() => eliminarOpcion(o)} className="text-slate-300 hover:text-red-400"><Trash2 className="h-3 w-3" /></Button>
-                        </div>
+        {pasos.length === 0 && (
+          <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center text-slate-500 shadow-sm">
+            No hay pasos aún. Crea el primero. Luego agrega opciones que conecten con otros pasos.
+          </div>
+        )}
+
+        <div className="space-y-6">
+          {pasos.map((p) => {
+            const pasoOpciones = opciones.filter(o => o.paso_id === p.id)
+            return (
+              <div key={p.id} className="bg-white rounded-2xl shadow-lg shadow-blue-900/5 overflow-hidden border border-slate-100">
+                <div className="p-6">
+                  <div className="flex justify-between items-start mb-4">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-3">
+                        <Badge className="bg-[var(--color-blue-royal)] text-white text-sm px-3 py-1">Paso #{p.orden}</Badge>
+                        {p.es_final && <Badge className="bg-[var(--color-orange-neon)] text-white"><Flag className="h-3 w-3 mr-1" /> FINAL</Badge>}
                       </div>
-                    ))}
+                      <p className="text-slate-800 text-lg leading-relaxed">{p.texto_narrativo}</p>
+                    </div>
+                    <div className="flex gap-2 ml-4">
+                      <Button size="sm" variant="ghost" onClick={() => abrirEditarPaso(p)} className="text-slate-400 hover:text-[var(--color-blue-royal)] hover:bg-[var(--color-blue-soft)]"><Pencil className="h-4 w-4" /></Button>
+                      <Button size="sm" variant="ghost" onClick={() => eliminarPaso(p)} className="text-slate-400 hover:text-red-500 hover:bg-red-50"><Trash2 className="h-4 w-4" /></Button>
+                    </div>
                   </div>
-                )}
+
+                  <div className="bg-slate-50 rounded-xl p-5 mt-6 border border-slate-100">
+                    <div className="flex justify-between items-center mb-4">
+                      <Label className="text-sm font-bold text-[var(--color-blue-dark)]">Opciones de decisión</Label>
+                      <Button size="sm" variant="outline" onClick={() => abrirCrearOpcion(p.id)} className="border-[var(--color-blue-royal)] text-[var(--color-blue-royal)] hover:bg-[var(--color-blue-soft)] rounded-full">
+                        <Plus className="h-3 w-3 mr-1" /> Agregar Opción
+                      </Button>
+                    </div>
+                    {pasoOpciones.length === 0 ? (
+                      <p className="text-slate-400 text-sm italic">Sin opciones. El usuario no podrá avanzar desde este paso.</p>
+                    ) : (
+                      <div className="space-y-3">
+                        {pasoOpciones.map(o => (
+                          <div key={o.id} className="bg-white p-4 rounded-xl border border-slate-200 flex justify-between items-start gap-3 shadow-sm">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2 mb-2">
+                                <Badge 
+                                  variant={o.nivel_conocimiento === 'correcta' ? 'default' : o.nivel_conocimiento === 'parcial' ? 'secondary' : 'destructive'}
+                                  className={
+                                    o.nivel_conocimiento === 'correcta' ? 'bg-[var(--color-blue-royal)]' : 
+                                    o.nivel_conocimiento === 'parcial' ? 'bg-[var(--color-orange-neon)] text-white' : ''
+                                  }
+                                >
+                                  {o.nivel_conocimiento}
+                                </Badge>
+                                <span className="text-xs font-semibold text-slate-500">Puntaje: {o.puntaje}</span>
+                              </div>
+                              <p className="text-sm font-medium text-slate-800">{o.texto_opcion}</p>
+                              <p className="text-xs text-slate-500 mt-2"><strong>Feedback:</strong> {o.retroalimentacion}</p>
+                              <p className="text-xs text-[var(--color-blue-royal)] font-semibold mt-2">→ {nombrePaso(o.siguiente_paso_id)}</p>
+                            </div>
+                            <div className="flex gap-1">
+                              <Button size="sm" variant="ghost" onClick={() => abrirEditarOpcion(o)} className="text-slate-400 hover:text-[var(--color-blue-royal)]"><Pencil className="h-3 w-3" /></Button>
+                              <Button size="sm" variant="ghost" onClick={() => eliminarOpcion(o)} className="text-slate-400 hover:text-red-500"><Trash2 className="h-3 w-3" /></Button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
-            </div>
-          )
-        })}
+            )
+          })}
+        </div>
       </div>
 
       {/* MODAL PASO */}
       <Dialog open={isPasoModal} onOpenChange={(open) => { setIsPasoModal(open); if (!open) resetPaso() }}>
-        <DialogContent className="bg-slate-900 border-slate-700 text-white">
+        <DialogContent className="bg-white border-0 shadow-2xl max-w-lg rounded-2xl">
           <DialogHeader>
-            <DialogTitle>{editingPasoId ? 'Editar Paso' : 'Nuevo Paso'}</DialogTitle>
-            <DialogDescription className="text-slate-400">Este es un momento narrativo de la historia.</DialogDescription>
+            <DialogTitle className="text-2xl font-display text-[var(--color-blue-dark)]">{editingPasoId ? 'Editar Paso' : 'Nuevo Paso'}</DialogTitle>
+            <DialogDescription className="text-slate-500">Este es un momento narrativo de la historia.</DialogDescription>
           </DialogHeader>
           <form onSubmit={guardarPaso} className="space-y-4 mt-4">
             <div className="space-y-2">
-              <Label>Texto narrativo</Label>
-              <Textarea value={pasoTexto} onChange={(e) => setPasoTexto(e.target.value)} className="bg-slate-800 border-slate-700 min-h-[100px]" placeholder="Ej: Recibes un correo sospechoso pidiendo tu contraseña..." required />
+              <Label className="text-slate-700 font-semibold">Texto narrativo</Label>
+              <Textarea value={pasoTexto} onChange={(e) => setPasoTexto(e.target.value)} className="bg-slate-50 border-slate-200 text-slate-900 min-h-[100px] focus-visible:ring-[var(--color-blue-royal)]" placeholder="Ej: Recibes un correo sospechoso pidiendo tu contraseña..." required />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Orden</Label>
-                <Input type="number" min="1" value={pasoOrden} onChange={(e) => setPasoOrden(parseInt(e.target.value))} className="bg-slate-800 border-slate-700" />
+                <Label className="text-slate-700 font-semibold">Orden</Label>
+                <Input type="number" min="1" value={pasoOrden} onChange={(e) => setPasoOrden(parseInt(e.target.value))} className="bg-slate-50 border-slate-200 text-slate-900" />
               </div>
               <div className="space-y-2">
-                <Label>¿Es final?</Label>
+                <Label className="text-slate-700 font-semibold">¿Es final?</Label>
                 <div className="flex items-center gap-2 h-10">
-                  <input type="checkbox" checked={pasoEsFinal} onChange={(e) => setPasoEsFinal(e.target.checked)} className="h-4 w-4" />
-                  <span className="text-sm text-slate-300">Sí, aquí termina el caso</span>
+                  <input type="checkbox" checked={pasoEsFinal} onChange={(e) => setPasoEsFinal(e.target.checked)} className="h-5 w-5 rounded border-slate-300 text-[var(--color-blue-royal)] focus:ring-[var(--color-blue-royal)]" />
+                  <span className="text-sm text-slate-600">Sí, aquí termina el caso</span>
                 </div>
               </div>
             </div>
-            <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => setIsPasoModal(false)}>Cancelar</Button>
-              <Button type="submit" className="bg-emerald-600 hover:bg-emerald-700" disabled={saving}>
+            <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
+              <Button type="button" variant="outline" onClick={() => setIsPasoModal(false)} className="border-slate-300 text-slate-600 hover:bg-slate-100">Cancelar</Button>
+              <Button type="submit" className="btn-primary h-10 px-6" disabled={saving}>
                 {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Guardar
               </Button>
@@ -313,37 +334,37 @@ export default function PasosPage() {
 
       {/* MODAL OPCIÓN */}
       <Dialog open={isOpcionModal} onOpenChange={(open) => { setIsOpcionModal(open); if (!open) resetOpcion() }}>
-        <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="bg-white border-0 shadow-2xl max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl">
           <DialogHeader>
-            <DialogTitle>{editingOpcionId ? 'Editar Opción' : 'Nueva Opción'}</DialogTitle>
-            <DialogDescription className="text-slate-400">Define qué puede hacer el usuario y a dónde lo lleva.</DialogDescription>
+            <DialogTitle className="text-2xl font-display text-[var(--color-blue-dark)]">{editingOpcionId ? 'Editar Opción' : 'Nueva Opción'}</DialogTitle>
+            <DialogDescription className="text-slate-500">Define qué puede hacer el usuario y a dónde lo lleva.</DialogDescription>
           </DialogHeader>
           <form onSubmit={guardarOpcion} className="space-y-4 mt-4">
             <div className="space-y-2">
-              <Label>Texto de la opción</Label>
-              <Input value={opcTexto} onChange={(e) => setOpcTexto(e.target.value)} className="bg-slate-800 border-slate-700" placeholder="Ej: Reportar el correo a soporte" required />
+              <Label className="text-slate-700 font-semibold">Texto de la opción</Label>
+              <Input value={opcTexto} onChange={(e) => setOpcTexto(e.target.value)} className="bg-slate-50 border-slate-200 text-slate-900 focus-visible:ring-[var(--color-blue-royal)]" placeholder="Ej: Reportar el correo a soporte" required />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Nivel</Label>
+                <Label className="text-slate-700 font-semibold">Nivel</Label>
                 <Select value={opcNivel} onValueChange={(v) => actualizarNivel(v as NivelConocimiento)}>
-                  <SelectTrigger className="bg-slate-800 border-slate-700"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="bg-slate-50 border-slate-200 text-slate-900"><SelectValue /></SelectTrigger>
                   <SelectContent>{NIVELES.map(n => <SelectItem key={n.value} value={n.value}>{n.label}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Puntaje</Label>
-                <Input type="number" step="0.1" min="0" max="1" value={opcPuntaje} onChange={(e) => setOpcPuntaje(parseFloat(e.target.value))} className="bg-slate-800 border-slate-700" />
+                <Label className="text-slate-700 font-semibold">Puntaje</Label>
+                <Input type="number" step="0.1" min="0" max="1" value={opcPuntaje} onChange={(e) => setOpcPuntaje(parseFloat(e.target.value))} className="bg-slate-50 border-slate-200 text-slate-900" />
               </div>
             </div>
             <div className="space-y-2">
-              <Label>Retroalimentación (lo que verá al final)</Label>
-              <Textarea value={opcFeedback} onChange={(e) => setOpcFeedback(e.target.value)} className="bg-slate-800 border-slate-700" placeholder="Ej: Bien hecho. Reportar es la acción correcta." required />
+              <Label className="text-slate-700 font-semibold">Retroalimentación (lo que verá al final)</Label>
+              <Textarea value={opcFeedback} onChange={(e) => setOpcFeedback(e.target.value)} className="bg-slate-50 border-slate-200 text-slate-900 focus-visible:ring-[var(--color-blue-royal)]" placeholder="Ej: Bien hecho. Reportar es la acción correcta." required />
             </div>
             <div className="space-y-2">
-              <Label>Siguiente paso</Label>
+              <Label className="text-slate-700 font-semibold">Siguiente paso</Label>
               <Select value={opcSiguiente} onValueChange={setOpcSiguiente}>
-                <SelectTrigger className="bg-slate-800 border-slate-700"><SelectValue placeholder="Elige el siguiente paso" /></SelectTrigger>
+                <SelectTrigger className="bg-slate-50 border-slate-200 text-slate-900"><SelectValue placeholder="Elige el siguiente paso" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">— Sin destino (fin del camino)</SelectItem>
                   {pasos.filter(p => p.id !== opcionPasoId).map(p => (
@@ -352,9 +373,9 @@ export default function PasosPage() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => setIsOpcionModal(false)}>Cancelar</Button>
-              <Button type="submit" className="bg-emerald-600 hover:bg-emerald-700" disabled={saving}>
+            <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
+              <Button type="button" variant="outline" onClick={() => setIsOpcionModal(false)} className="border-slate-300 text-slate-600 hover:bg-slate-100">Cancelar</Button>
+              <Button type="submit" className="btn-primary h-10 px-6" disabled={saving}>
                 {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Guardar
               </Button>
