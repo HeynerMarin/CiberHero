@@ -116,7 +116,7 @@ def handle_decision(call):
             bot.send_message(chat_id, f"🏁 Fin del caso.\n\n{opcion['retroalimentacion']}")
             supabase.table('sesiones_juego').update({'estado': 'completada'}).eq('id', sesion_id).execute()
             
-            # Programar siguiente caso (con lógica robusta de inserción/actualización)
+            # Programar siguiente caso o enviar post-test
             try:
                 escenario = supabase.table('escenarios').select('orden').eq('id', paso_actual['escenario_id']).execute().data[0]
                 numero_caso_actual = int(escenario['orden'])
@@ -125,20 +125,18 @@ def handle_decision(call):
                     siguiente_numero = numero_caso_actual + 1
                     sig_escenario = supabase.table('escenarios').select('id').eq('orden', siguiente_numero).execute().data[0]
                     
+                    # Programar para mañana a las 8 AM (Hora Bogotá)
                     manana = datetime.now(TZ_BOGOTA) + timedelta(days=1)
                     manana = manana.replace(hour=8, minute=0, second=0, microsecond=0)
                     
-                    # Verificar si ya existe el registro
                     existente = supabase.table('mensajes_programados').select('id').eq('participante_id', participante_id).eq('numero_caso', siguiente_numero).execute().data
                     
                     if existente:
-                        # Actualizar el existente
                         supabase.table('mensajes_programados').update({
                             'estado': 'pendiente',
                             'enviar_despues': manana.isoformat()
                         }).eq('id', existente[0]['id']).execute()
                     else:
-                        # Insertar nuevo
                         supabase.table('mensajes_programados').insert({
                             'participante_id': participante_id,
                             'escenario_id': sig_escenario['id'],
@@ -153,13 +151,15 @@ def handle_decision(call):
                     bot.send_message(chat_id, "Mañana recibirás el siguiente desafío. ¡Prepárate!")
                 
                 else:
+                    # Caso 3 completado - Enviar mensaje de finalización
                     print(f"🏁 Caso 3 completado. Enviando link del Post-test a {chat_id}")
-                    link_post_test = "https://tu-link-de-netlify.netlify.app/post-test" 
+                    link_post_test = "https://ciberhero.netlify.app/login" 
                     bot.send_message(
                         chat_id, 
-                        f"🎉 ¡Felicidades! Has completado todos los desafíos de CiberHéroe.\n\n"
-                        f"Ahora solo falta un último paso. Por favor, entra al siguiente enlace y completa la evaluación final:\n\n"
-                        f"👉 {link_post_test}"
+                        f"🎉 Gracias por completar los casos en CiberHero.\n\n"
+                        f"Para terminar el circuito te invitamos a visitar:\n"
+                        f"👉 {link_post_test}\n\n"
+                        f"Loguearte y realizar el post-test. ¡Muchas gracias!"
                     )
             except Exception as e:
                 print(f"❌ Error programando siguiente caso o enviando post-test: {e}")
@@ -167,14 +167,14 @@ def handle_decision(call):
         print(f"❌ Error en decisión: {e}")
 
 # ==========================================
-# WORKER (Outbox) CON RECONCILIACIÓN AUTOMÁTICA
+# WORKER (Outbox) CON RECONCILIACIÓN AUTOMÁTICA CORREGIDA
 # ==========================================
 def worker_outbox():
     while True:
         try:
             ahora = datetime.now(timezone.utc).isoformat()
             
-            # ── FASE 1: RECONCILIACIÓN ──
+            # ── FASE 1: RECONCILIACIÓN AUTOMÁTICA ──
             # Buscar mensajes 'bloqueado' cuyo caso anterior ya esté 'completada'
             bloqueados = supabase.table('mensajes_programados').select('*').eq('estado', 'bloqueado').execute().data
             
@@ -185,15 +185,18 @@ def worker_outbox():
                     sesion_anterior = supabase.table('sesiones_juego').select('id').eq('participante_id', msg['participante_id']).eq('escenario_id', escenario_anterior['id']).eq('estado', 'completada').execute().data
                     
                     if sesion_anterior:
-                        # ¡Magia! El usuario ya terminó el caso anterior, así que desbloqueamos este
-                        print(f"🔄 Reconciliación: Desbloqueando Caso {msg['numero_caso']} para participante {msg['participante_id']}")
+                        # El usuario ya terminó el caso anterior. Desbloquear y programar para MAÑANA a las 8 AM
+                        manana = datetime.now(TZ_BOGOTA) + timedelta(days=1)
+                        manana = manana.replace(hour=8, minute=0, second=0, microsecond=0)
+                        
+                        print(f"🔄 Reconciliación: Desbloqueando Caso {msg['numero_caso']} para participante {msg['participante_id']} (Programado para mañana a las 8 AM)")
                         supabase.table('mensajes_programados').update({
                             'estado': 'pendiente',
-                            'enviar_despues': ahora  # Lo enviamos ya mismo
+                            'enviar_despues': manana.isoformat()
                         }).eq('id', msg['id']).execute()
             
             # ── FASE 2: ENVÍO NORMAL ──
-            # Volvemos a buscar los pendientes (incluyendo los recién desbloqueados)
+            # Solo enviar los pendientes cuya fecha ya pasó
             pendientes = supabase.table('mensajes_programados').select('*').eq('estado', 'pendiente').lte('enviar_despues', ahora).execute().data
             
             if pendientes:
@@ -205,6 +208,16 @@ def worker_outbox():
                 if contacto and contacto[0]['telegram_chat_id']:
                     chat_id = contacto[0]['telegram_chat_id']
                     if len(chat_id) < 9: continue 
+                    
+                    # Candado de seguridad: no enviar si el caso anterior no está completado
+                    if msg['numero_caso'] > 1:
+                        caso_anterior = msg['numero_caso'] - 1
+                        escenario_anterior = supabase.table('escenarios').select('id').eq('orden', caso_anterior).execute().data[0]
+                        sesion_anterior = supabase.table('sesiones_juego').select('id').eq('participante_id', msg['participante_id']).eq('escenario_id', escenario_anterior['id']).eq('estado', 'completada').execute().data
+                        
+                        if not sesion_anterior:
+                            print(f"🛑 Bloqueado: Caso {msg['numero_caso']} esperando que termine el Caso {caso_anterior} (Participante: {msg['participante_id']}).")
+                            continue
                     
                     escenario = supabase.table('escenarios').select('id').eq('id', msg['escenario_id']).execute().data[0]
                     paso_1 = supabase.table('pasos_escenario').select('id').eq('escenario_id', escenario['id']).order('orden').limit(1).execute().data[0]
@@ -234,8 +247,8 @@ def worker_outbox():
         except Exception as e:
             print(f"❌ Error crítico en worker: {e}")
         
-        time.sleep(60) # Revisa cada 60 segundos
+        time.sleep(60)
 
-print("Iniciando bot y worker con Reconciliación Automática...")
+print("Iniciando bot y worker con Reconciliación Automática Corregida...")
 threading.Thread(target=worker_outbox, daemon=True).start()
 bot.infinity_polling()
