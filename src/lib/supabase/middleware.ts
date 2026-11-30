@@ -23,8 +23,8 @@ export async function updateSession(request: NextRequest) {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
-  console.log('🔍 MIDDLEWARE getUser:', user?.email || 'NO USER', '| cookies:', request.cookies.getAll().map(c => c.name).join(', '))
+  // Refresca el token si expiró (escribe las cookies nuevas vía setAll)
+  await supabase.auth.getUser()
 
   return supabaseResponse
 }

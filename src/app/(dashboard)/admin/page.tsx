@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { LogOut, FileQuestion, Gamepad2 } from 'lucide-react'
+import { LogOut, FileQuestion, Gamepad2, Mail } from 'lucide-react'
 
 export default function AdminDashboard() {
   const router = useRouter()
@@ -64,6 +64,25 @@ export default function AdminDashboard() {
               </CardTitle>
               <CardDescription className="text-slate-500 text-base mt-2">
                 Crear, editar y gestionar las preguntas del Pre-test y Post-test.
+              </CardDescription>
+            </CardHeader>
+          </Card>
+
+          {/* Card Recuperación */}
+          <Card
+            className="bg-white border-0 shadow-xl shadow-blue-900/5 cursor-pointer hover:-translate-y-1 hover:shadow-2xl transition-all duration-300 rounded-2xl overflow-hidden group"
+            onClick={() => router.push('/admin/recuperacion')}
+          >
+            <div className="h-2 w-full bg-[var(--color-blue-royal)]"></div>
+            <CardHeader className="pt-8 pb-8">
+              <div className="h-16 w-16 rounded-2xl bg-[var(--color-blue-soft)] flex items-center justify-center mb-6">
+                <Mail className="h-8 w-8 text-[var(--color-blue-royal)]" />
+              </div>
+              <CardTitle className="text-2xl font-display font-bold text-slate-800">
+                Correos de Recuperación
+              </CardTitle>
+              <CardDescription className="text-slate-500 text-base mt-2">
+                Enviar enlaces de contraseña a quienes necesitan volver a la web.
               </CardDescription>
             </CardHeader>
           </Card>

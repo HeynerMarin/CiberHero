@@ -20,12 +20,16 @@ export default function RecuperarPasswordPage() {
     e.preventDefault()
     setLoading(true)
 
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
       redirectTo: `${window.location.origin}/actualizar-password`,
     })
 
     if (error) {
-      toast.error('Error', { description: error.message })
+      toast.error('No se pudo enviar el correo', {
+        description: error.status === 429
+          ? 'Se hicieron demasiadas solicitudes. Espera unos minutos e inténtalo de nuevo.'
+          : error.message,
+      })
     } else {
       setEnviado(true)
       toast.success('Correo enviado', { description: 'Revisa tu bandeja de entrada.' })
@@ -47,7 +51,7 @@ export default function RecuperarPasswordPage() {
               Revisa tu correo
             </CardTitle>
             <CardDescription className="text-slate-500 mt-2">
-              Te hemos enviado un enlace a <strong className="text-slate-700">{email}</strong> para restablecer tu contraseña.
+              Si <strong className="text-slate-700">{email}</strong> está registrado, recibirás un enlace para restablecer tu contraseña. Revisa también la carpeta de spam.
             </CardDescription>
           </CardHeader>
           <CardFooter className="flex justify-center pt-4">

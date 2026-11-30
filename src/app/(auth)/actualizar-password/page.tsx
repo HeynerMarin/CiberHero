@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
@@ -15,22 +16,35 @@ export default function ActualizarPasswordPage() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [validando, setValidando] = useState(true)
+  const [estado, setEstado] = useState<'validando' | 'listo' | 'invalido'>('validando')
+  // Token pendiente de canjear. Se canjea al enviar el formulario (no al abrir la página)
+  // para que los antivirus de correo que abren enlaces no lo consuman.
+  const tokenHash = useRef<string | null>(null)
   const router = useRouter()
   const supabase = createClient()
 
   useEffect(() => {
-    const checkSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session) {
-        toast.error('Enlace inválido o expirado')
-        router.push('/login')
-      } else {
-        setValidando(false)
+    const validarEnlace = async () => {
+      const params = new URLSearchParams(window.location.search)
+
+      // Plantilla nueva: ?token_hash=...&type=recovery (funciona en cualquier dispositivo)
+      const token = params.get('token_hash')
+      if (token && params.get('type') === 'recovery') {
+        tokenHash.current = token
+        setEstado('listo')
+        return
       }
+
+      // Plantilla por defecto: ?code=... (solo en el navegador que pidió el correo).
+      // Se exige que el canje haya ido bien: si falla, getSession() devolvería una sesión
+      // anterior y se cambiaría la contraseña de otra cuenta.
+      const traeCodigo = params.has('code')
+      const { error } = await supabase.auth.initialize()
+      const { data: { session } } = await supabase.auth.getSession()
+      setEstado(traeCodigo && !error && session ? 'listo' : 'invalido')
     }
-    checkSession()
-  }, [router, supabase])
+    validarEnlace()
+  }, [supabase])
 
   const handleActualizar = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -44,6 +58,26 @@ export default function ActualizarPasswordPage() {
     }
 
     setLoading(true)
+
+    if (tokenHash.current) {
+      const { error: errToken } = await supabase.auth.verifyOtp({
+        token_hash: tokenHash.current,
+        type: 'recovery',
+      })
+      if (errToken) {
+        setLoading(false)
+        // Un 4xx significa token usado o vencido; un fallo de red o un 429 permite reintentar.
+        if (errToken.status && errToken.status >= 400 && errToken.status < 500 && errToken.status !== 429) {
+          setEstado('invalido')
+        } else {
+          toast.error('No se pudo validar el enlace', { description: 'Inténtalo de nuevo en un momento.' })
+        }
+        return
+      }
+      tokenHash.current = null // ya hay sesión: si la contraseña se rechaza, se puede reintentar
+      window.history.replaceState(null, '', '/actualizar-password')
+    }
+
     const { error } = await supabase.auth.updateUser({ password })
 
     if (error) {
@@ -56,7 +90,29 @@ export default function ActualizarPasswordPage() {
     setLoading(false)
   }
 
-  if (validando) {
+  if (estado === 'invalido') {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-binary-pattern p-4">
+        <Card className="w-full max-w-md border-0 shadow-2xl shadow-blue-900/10 bg-white text-center py-8">
+          <CardHeader>
+            <CardTitle className="text-2xl font-display font-bold text-gradient-primary">
+              Este enlace ya no es válido
+            </CardTitle>
+            <CardDescription className="text-slate-500 mt-2">
+              Venció, ya se usó o se abrió en otro navegador. Pide uno nuevo y abre el correo más reciente.
+            </CardDescription>
+          </CardHeader>
+          <CardFooter className="flex justify-center pt-4">
+            <Link href="/recuperar-password" className="btn-primary rounded-full px-6 py-3">
+              Pedir un enlace nuevo
+            </Link>
+          </CardFooter>
+        </Card>
+      </div>
+    )
+  }
+
+  if (estado === 'validando') {
     return (
       <div className="min-h-screen bg-binary-pattern flex items-center justify-center">
         <Loader2 className="h-10 w-10 animate-spin text-[var(--color-blue-royal)]" />

@@ -61,6 +61,19 @@ export default function PostTestPage() {
         const { data: instrumento } = await supabase.from('instrumentos').select('id').eq('tipo', 'post').maybeSingle()
         if (!instrumento) throw new Error('No se encontró el Post-test configurado.')
 
+        // Ya lo hizo: no permitir que un segundo envío sobrescriba las respuestas.
+        const { data: intentoPrevio, error: errPrevio } = await supabase
+          .from('intentos_test').select('id')
+          .eq('participante_id', participante.id)
+          .eq('instrumento_id', instrumento.id)
+          .not('completado_at', 'is', null)
+          .maybeSingle()
+        if (errPrevio) throw errPrevio
+        if (intentoPrevio) {
+          setCompletado(true)
+          return
+        }
+
         const { data: preguntasData } = await supabase
           .from('preguntas').select('id, instrumento_id, texto, tipo').eq('instrumento_id', instrumento.id).eq('activo', true).order('created_at', { ascending: true })
 

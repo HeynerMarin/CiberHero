@@ -55,6 +55,45 @@ export default function TestPage() {
 
         const instIds = instrumentos.map(i => i.id)
 
+        // El login siempre llega aquí. Si ya hizo el pre-test NO se le vuelve a mostrar:
+        // reenviarlo sobrescribiría sus respuestas originales.
+        const { data: participante, error: errPart } = await supabase
+          .from('participantes').select('id').eq('user_id', user.id).maybeSingle()
+        if (errPart) throw errPart
+
+        if (participante) {
+          const { data: intentos, error: errInt } = await supabase
+            .from('intentos_test')
+            .select('instrumento_id')
+            .eq('participante_id', participante.id)
+            .in('instrumento_id', instIds)
+            .not('completado_at', 'is', null)
+          if (errInt) throw errInt
+
+          const hechos = new Set(intentos?.map(i => i.instrumento_id))
+          if (instIds.every(id => hechos.has(id))) {
+            const { data: ultimo, error: errUlt } = await supabase
+              .from('escenarios').select('id').order('orden', { ascending: false }).limit(1).maybeSingle()
+            if (errUlt) throw errUlt
+
+            if (ultimo) {
+              const { data: finales, error: errFin } = await supabase
+                .from('sesiones_juego').select('id')
+                .eq('participante_id', participante.id)
+                .eq('escenario_id', ultimo.id)
+                .eq('estado', 'completada')
+                .limit(1)
+              if (errFin) throw errFin
+              if (finales?.length) {
+                router.replace('/post-test')
+                return
+              }
+            }
+            setCompletado(true) // muestra su código y el enlace a Telegram
+            return
+          }
+        }
+
         const { data: preguntasData, error: errPreg } = await supabase
           .from('preguntas')
           .select('id, instrumento_id, texto, tipo')

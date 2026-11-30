@@ -29,9 +29,14 @@ export default function LoginPage() {
       return
     }
 
-    const rol = authData.user.user_metadata?.rol || 'estudiante'
+    // Misma fuente de verdad que el layout del panel: la tabla perfiles, no user_metadata.
+    const { data: perfil } = await supabase
+      .from('perfiles')
+      .select('rol')
+      .eq('id', authData.user.id)
+      .maybeSingle()
     toast.success('¡Bienvenido!')
-    window.location.href = rol === 'admin' ? '/admin' : '/test'
+    window.location.href = perfil?.rol === 'admin' ? '/admin' : '/test'
   }
 
   return (
