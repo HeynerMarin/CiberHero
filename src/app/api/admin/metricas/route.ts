@@ -7,19 +7,23 @@ export async function GET() {
   if (!(await esAdmin())) return Response.json({ error: 'No autorizado' }, { status: 403 })
 
   try {
-    const { exportacion, temas } = await cargarMetricas()
+    const { casos, items, filas: datos } = (await cargarMetricas()).exportacion
     const seudonimo = (id: string) =>
       'P-' + createHmac('sha256', process.env.SUPABASE_SERVICE_ROLE_KEY!).update(id).digest('hex').slice(0, 10)
-    const num = (v: number | null) => (v === null ? '' : v.toFixed(2))
+    const celda = (v: string | number) => '"' + String(v).replaceAll('"', '""') + '"'
+    const num = (v: number | null) => (v === null ? '' : String(Math.round(v * 100) / 100))
 
+    // ruta: S = segura, P = parcial, I = insegura. Ítems: puntaje tal como está en la base, sin invertir.
     const columnas = [
-      'id', 'etapa', 'casos_completados', 'recordatorios', 'pre_excluido', 'pre_total', 'post_total',
-      ...temas.flatMap((t) => [`pre_${t}`, `post_${t}`]), 'juego_caso1', 'juego_caso2', 'juego_caso3',
-    ]
-    const filas = exportacion.map((f) => [
-      seudonimo(f.id), f.etapa, f.casos, f.recordatorios, f.preExcluido ? 1 : 0, num(f.preTotal), num(f.postTotal),
-      ...f.temas.flatMap((t) => [num(t.pre), num(t.post)]), ...[0, 1, 2].map((i) => num(f.juego[i] ?? null)),
-    ].join(',')).sort() // ordenar por seudónimo: el orden original podría delatar a alguien
+      'id', 'etapa', 'casos_completados', 'recordatorios', 'pre_marcado',
+      ...casos.flatMap((c) => [`ruta_caso${c.orden}_${c.tema}`, `pct_seguras_caso${c.orden}_${c.tema}`]),
+      ...items,
+    ].map(celda)
+    const filas = datos.map((f) => [
+      seudonimo(f.id), f.etapa, f.casos, f.recordatorios, f.preMarcado ? 1 : 0,
+      ...casos.flatMap((_, k) => [f.rutas[k], num(f.seguras[k])]),
+      ...f.items.map(num),
+    ].map(celda).join(',')).sort() // ordenar por seudónimo: el orden original podría delatar a alguien
 
     return new Response(String.fromCharCode(0xfeff) + [columnas.join(','), ...filas].join('\r\n'), {
       headers: {

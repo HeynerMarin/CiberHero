@@ -120,7 +120,7 @@ export default function AdminDashboard() {
                 Gestión de Escenarios
               </CardTitle>
               <CardDescription className="text-slate-500 text-base mt-2">
-                Diseñar los 4 casos del juego RPG narrativo y sus árboles de decisión.
+                Diseñar los 3 casos del juego RPG narrativo y sus árboles de decisión.
               </CardDescription>
             </CardHeader>
           </Card>

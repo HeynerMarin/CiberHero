@@ -114,7 +114,7 @@ export default function EscenariosPage() {
               </div>
               Gestión de Escenarios
             </h1>
-            <p className="text-slate-500 mt-2 ml-1">Los 4 casos del RPG y sus árboles de decisión</p>
+            <p className="text-slate-500 mt-2 ml-1">Los 3 casos del RPG y sus árboles de decisión</p>
           </div>
           <Button onClick={abrirCrear} className="btn-primary h-11 px-6">
             <Plus className="mr-2 h-5 w-5" /> Nuevo Escenario
