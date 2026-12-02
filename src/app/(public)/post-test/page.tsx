@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
@@ -49,9 +50,16 @@ export default function PostTestPage() {
           .eq('participante_id', participante.id)
           .eq('escenario_id', ultimoEscenario.id)
           .eq('estado', 'completada')
-          .maybeSingle()
+          .limit(1)
 
-        if (!sesionFinal) {
+        const { data: instPre } = await supabase.from('instrumentos').select('id').eq('tipo', 'pre')
+        const { data: preHecho } = await supabase.from('intentos_test').select('id')
+          .eq('participante_id', participante.id)
+          .in('instrumento_id', (instPre ?? []).map((i) => i.id))
+          .not('completado_at', 'is', null)
+          .limit(1)
+
+        if (!sesionFinal?.length || !preHecho?.length) {
           setBloqueado(true)
           setLoading(false)
           return
@@ -152,8 +160,11 @@ export default function PostTestPage() {
             </div>
             <CardTitle className="text-3xl font-display font-bold text-[var(--color-blue-dark)]">Aún no está disponible</CardTitle>
             <CardDescription className="text-slate-500 text-lg mt-2 px-4">
-              Debes completar todos los desafíos en Telegram antes de acceder a la evaluación final.
+              Debes responder el cuestionario inicial y completar todos los casos en Telegram antes de la evaluación final.
             </CardDescription>
+            <Link href="/inicio" className="mt-4 inline-block font-semibold text-[var(--color-blue-royal)] underline">
+              Ver mi progreso
+            </Link>
           </CardHeader>
         </Card>
       </div>

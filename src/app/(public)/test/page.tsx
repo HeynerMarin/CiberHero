@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { enlaceTelegram, TELEGRAM_BOT_NAME } from '@/lib/telegram'
+import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
@@ -11,7 +13,6 @@ import { Progress } from '@/components/ui/progress'
 import { toast } from 'sonner'
 import { Loader2, CheckCircle2, Info } from 'lucide-react'
 
-const TELEGRAM_BOT_NAME = 'CiberHeroeESEIT_bot' 
 
 interface Pregunta {
   id: string
@@ -85,11 +86,11 @@ export default function TestPage() {
                 .limit(1)
               if (errFin) throw errFin
               if (finales?.length) {
-                router.replace('/post-test')
+                router.replace('/inicio')
                 return
               }
             }
-            setCompletado(true) // muestra su código y el enlace a Telegram
+            router.replace('/inicio') // su panel muestra el código, Telegram y el post-test
             return
           }
         }
@@ -245,7 +246,7 @@ export default function TestPage() {
   // PANTALLA DE COMPLETADO
   // ==========================================
   if (completado) {
-    const linkTelegram = `https://t.me/${TELEGRAM_BOT_NAME}?start=${codigoParticipante || ''}`
+    const linkTelegram = enlaceTelegram(codigoParticipante || '')
     const comandoManual = `/start ${codigoParticipante || ''}`
     
     return (
@@ -298,6 +299,9 @@ export default function TestPage() {
                 <span className="text-sm text-slate-500">Generando tu código...</span>
               </div>
             )}
+            <Link href="/inicio" className="block text-sm font-semibold text-[var(--color-blue-royal)] underline">
+              Ver mi progreso
+            </Link>
           </CardContent>
         </Card>
       </div>

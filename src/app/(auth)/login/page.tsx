@@ -36,7 +36,7 @@ export default function LoginPage() {
       .eq('id', authData.user.id)
       .maybeSingle()
     toast.success('¡Bienvenido!')
-    window.location.href = perfil?.rol === 'admin' ? '/admin' : '/test'
+    window.location.href = perfil?.rol === 'admin' ? '/admin' : '/inicio'
   }
 
   return (
