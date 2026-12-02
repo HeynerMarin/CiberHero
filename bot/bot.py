@@ -454,6 +454,16 @@ def procesar_mensaje(msg, escenarios):
                 .eq('id', msg['id']).eq('estado', 'pendiente').execute()
             print(f"🛑 Bloqueado: Caso {numero} esperando el Caso {numero - 1} (Participante: {msg['participante_id']}).")
             return 0
+        # Nunca re-entregar un caso ya jugado: el caso 1 empieza con /start y uno completado no se repite.
+        previas = supabase.table('sesiones_juego').select('id, estado, paso_actual_id')             .eq('participante_id', msg['participante_id']).eq('escenario_id', msg['escenario_id']).execute().data
+        if any(x['estado'] == 'completada' for x in previas) or (numero == 1 and previas):
+            supabase.table('mensajes_programados').update({'estado': 'cancelado', 'ultimo_error': 'caso ya iniciado o completado'})                 .eq('id', msg['id']).eq('estado', 'pendiente').execute()
+            print(f"⏭️ Worker: Caso {numero} ya iniciado/completado por {msg['participante_id']}; se cancela el envío.")
+            return 0
+        if any(x['estado'] == 'en_curso' and x['paso_actual_id'] for x in previas):
+            supabase.table('mensajes_programados').update({'estado': 'enviado', 'enviado_at': ahora_utc().isoformat()})                 .eq('id', msg['id']).eq('estado', 'pendiente').execute()
+            print(f"⏭️ Worker: Caso {numero} ya está en curso para {msg['participante_id']}; no se reinicia.")
+            return 0
     elif tipo == 'recordatorio':
         sigue_atorado = supabase.table('sesiones_juego').select('id').eq('participante_id', msg['participante_id']) \
             .eq('escenario_id', msg['escenario_id']).eq('estado', 'en_curso').execute().data
